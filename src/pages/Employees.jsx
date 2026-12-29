@@ -1,18 +1,24 @@
-import { AlertTriangle, Pencil, Plus, Search, Users } from "lucide-react";
-import { useMemo, useState } from "react";
+import { AlertTriangle, Eye, Pencil, Plus, Search, Users } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 
 import { AddEmployeeModal } from "../components/employees/AddEmployeeModal";
+import { EmployeeDetailDrawer } from "../components/details/EmployeeDetailDrawer";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
 import { Skeleton } from "../components/ui/skeleton";
 import { useEmployees } from "../hooks/useEmployees";
 
-export function EmployeesPage({ canEdit }) {
+export function EmployeesPage({ canEdit, initialViewEmployee = null }) {
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState(null);
+  const [viewEmployee, setViewEmployee] = useState(null);
   const query = useEmployees();
+
+  useEffect(() => {
+    if (initialViewEmployee) setViewEmployee(initialViewEmployee);
+  }, [initialViewEmployee]);
 
   const filteredEmployees = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -102,11 +108,9 @@ export function EmployeesPage({ canEdit }) {
                     <th className="px-5 py-3 font-medium">Department</th>
                     <th className="px-5 py-3 font-medium">Floor</th>
                     <th className="px-5 py-3 font-medium">Status</th>
-                    {canEdit && (
-                      <th className="px-5 py-3 font-medium text-right">
-                        Actions
-                      </th>
-                    )}
+                    <th className="px-5 py-3 font-medium text-right">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -134,21 +138,31 @@ export function EmployeesPage({ canEdit }) {
                           {employee.status}
                         </Badge>
                       </td>
-                      {canEdit && (
-                        <td className="px-5 py-3 text-right">
+                      <td className="px-5 py-3 text-right">
+                        <div className="flex justify-end gap-1">
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => {
-                              setSelectedEmployee(employee);
-                              setModalOpen(true);
-                            }}
+                            onClick={() => setViewEmployee(employee)}
                           >
-                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                            Edit
+                            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                            View
                           </Button>
-                        </td>
-                      )}
+                          {canEdit && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                setSelectedEmployee(employee);
+                                setModalOpen(true);
+                              }}
+                            >
+                              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                              Edit
+                            </Button>
+                          )}
+                        </div>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -164,6 +178,16 @@ export function EmployeesPage({ canEdit }) {
         onClose={() => {
           setModalOpen(false);
           setSelectedEmployee(null);
+        }}
+      />
+      <EmployeeDetailDrawer
+        employee={viewEmployee}
+        onClose={() => setViewEmployee(null)}
+        canEdit={canEdit}
+        onEdit={() => {
+          setSelectedEmployee(viewEmployee);
+          setViewEmployee(null);
+          setModalOpen(true);
         }}
       />
     </div>

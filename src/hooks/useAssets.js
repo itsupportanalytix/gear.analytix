@@ -5,6 +5,7 @@ import { requireSupabase } from "../lib/supabase";
 export const assetQueryKeys = {
   all: ["assets"],
   assignment: (assetId) => ["assets", assetId, "assignment"],
+  history: (assetId) => ["assets", assetId, "history"],
 };
 
 async function fetchAssets() {
@@ -21,7 +22,12 @@ async function fetchAssets() {
   return result.data ?? [];
 }
 
-async function createAsset({ asset, employee_id }) {
+async function createAsset({
+  asset,
+  employee_id,
+  assigned_from,
+  assigned_to,
+}) {
   const supabase = requireSupabase();
   const result = await supabase
     .from("assets")
@@ -42,6 +48,8 @@ async function createAsset({ asset, employee_id }) {
     .insert({
       asset_id: result.data.id,
       employee_id,
+      assigned_from,
+      assigned_to,
     });
 
   if (assignmentResult.error) {
@@ -68,7 +76,7 @@ async function fetchActiveAssignment(assetId) {
   const supabase = requireSupabase();
   const result = await supabase
     .from("assignments")
-    .select("id, employee_id")
+    .select("id, employee_id, assigned_from, assigned_to")
     .eq("asset_id", assetId)
     .is("returned_at", null)
     .maybeSingle();
@@ -80,7 +88,62 @@ async function fetchActiveAssignment(assetId) {
   return result.data;
 }
 
-async function updateAsset({ assetId, asset, employee_id }) {
+async function fetchAssetHistory(assetId) {
+  const supabase = requireSupabase();
+  const assignmentsResult = await supabase
+    .from("assignments")
+    .select(
+      "id, employee_id, assigned_at, assigned_from, assigned_to, returned_at, condition_on_return, notes",
+    )
+    .eq("asset_id", assetId)
+    .order("assigned_at", { ascending: false });
+
+  if (assignmentsResult.error) {
+    throw new Error(assignmentsResult.error.message);
+  }
+
+  const assignments = assignmentsResult.data ?? [];
+  const employeeIds = [
+    ...new Set(
+      assignments
+        .map((assignment) => assignment.employee_id)
+        .filter(Boolean),
+    ),
+  ];
+
+  let employees = [];
+  if (employeeIds.length > 0) {
+    const employeesResult = await supabase
+      .from("employees")
+      .select("id, full_name, emp_code")
+      .in("id", employeeIds);
+
+    if (employeesResult.error) {
+      throw new Error(employeesResult.error.message);
+    }
+
+    employees = employeesResult.data ?? [];
+  }
+
+  const employeeMap = new Map(
+    employees.map((employee) => [employee.id, employee]),
+  );
+
+  return assignments.map((assignment) => ({
+    ...assignment,
+    employees: assignment.employee_id
+      ? employeeMap.get(assignment.employee_id) ?? null
+      : null,
+  }));
+}
+
+async function updateAsset({
+  assetId,
+  asset,
+  employee_id,
+  assigned_from,
+  assigned_to,
+}) {
   const supabase = requireSupabase();
   const result = await supabase
     .from("assets")
@@ -99,7 +162,7 @@ async function updateAsset({ assetId, asset, employee_id }) {
     if (assignment) {
       const updateResult = await supabase
         .from("assignments")
-        .update({ employee_id })
+        .update({ employee_id, assigned_from, assigned_to })
         .eq("id", assignment.id);
 
       if (updateResult.error) {
@@ -109,6 +172,8 @@ async function updateAsset({ assetId, asset, employee_id }) {
       const insertResult = await supabase.from("assignments").insert({
         asset_id: assetId,
         employee_id,
+        assigned_from,
+        assigned_to,
       });
 
       if (insertResult.error) {
@@ -118,7 +183,10 @@ async function updateAsset({ assetId, asset, employee_id }) {
   } else if (asset.status !== "assigned" && assignment) {
     const returnResult = await supabase
       .from("assignments")
-      .update({ returned_at: new Date().toISOString() })
+      .update({
+        returned_at: new Date().toISOString(),
+        assigned_to: new Date().toISOString().slice(0, 10),
+      })
       .eq("id", assignment.id);
 
     if (returnResult.error) {
@@ -140,6 +208,14 @@ export function useAssetAssignment(assetId) {
   return useQuery({
     queryKey: assetQueryKeys.assignment(assetId),
     queryFn: () => fetchActiveAssignment(assetId),
+    enabled: Boolean(assetId),
+  });
+}
+
+export function useAssetHistory(assetId) {
+  return useQuery({
+    queryKey: assetQueryKeys.history(assetId),
+    queryFn: () => fetchAssetHistory(assetId),
     enabled: Boolean(assetId),
   });
 }

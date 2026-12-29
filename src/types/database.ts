@@ -33,6 +33,8 @@ export type Database = {
           email: string | null;
           department: string | null;
           floor: string | null;
+          designation: string | null;
+          reports_to_employee_id: string | null;
           status: Database["public"]["Enums"]["employee_status"];
           created_at: string;
         };
@@ -43,6 +45,8 @@ export type Database = {
           email?: string | null;
           department?: string | null;
           floor?: string | null;
+          designation?: string | null;
+          reports_to_employee_id?: string | null;
           status?: Database["public"]["Enums"]["employee_status"];
           created_at?: string;
         };
@@ -53,10 +57,20 @@ export type Database = {
           email?: string | null;
           department?: string | null;
           floor?: string | null;
+          designation?: string | null;
+          reports_to_employee_id?: string | null;
           status?: Database["public"]["Enums"]["employee_status"];
           created_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "employees_reports_to_employee_id_fkey";
+            columns: ["reports_to_employee_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       assets: {
         Row: {
@@ -121,6 +135,8 @@ export type Database = {
           asset_id: string;
           employee_id: string | null;
           assigned_at: string;
+          assigned_from: string | null;
+          assigned_to: string | null;
           returned_at: string | null;
           condition_on_return: string | null;
           notes: string | null;
@@ -130,6 +146,8 @@ export type Database = {
           asset_id: string;
           employee_id?: string | null;
           assigned_at?: string;
+          assigned_from?: string | null;
+          assigned_to?: string | null;
           returned_at?: string | null;
           condition_on_return?: string | null;
           notes?: string | null;
@@ -139,6 +157,8 @@ export type Database = {
           asset_id?: string;
           employee_id?: string | null;
           assigned_at?: string;
+          assigned_from?: string | null;
+          assigned_to?: string | null;
           returned_at?: string | null;
           condition_on_return?: string | null;
           notes?: string | null;

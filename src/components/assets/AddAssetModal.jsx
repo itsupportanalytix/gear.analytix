@@ -66,6 +66,8 @@ const initialForm = {
   location_floor: "",
   status: "in_stock",
   employee_id: "",
+  assigned_from: new Date().toISOString().slice(0, 10),
+  assigned_to: "",
   purchase_date: "",
   warranty_expiry: "",
   notes: "",
@@ -74,6 +76,9 @@ const initialForm = {
 export function AddAssetModal({ open, onClose, asset = null }) {
   const [form, setForm] = useState(initialForm);
   const [specs, setSpecs] = useState({});
+  const [originalForm, setOriginalForm] = useState(null);
+  const [originalSpecs, setOriginalSpecs] = useState({});
+  const [confirmClose, setConfirmClose] = useState(false);
   const createAsset = useCreateAsset();
   const updateAsset = useUpdateAsset();
   const employeesQuery = useEmployees();
@@ -96,11 +101,18 @@ export function AddAssetModal({ open, onClose, asset = null }) {
         location_floor: asset.location_floor ?? "",
         status: asset.status,
         employee_id: "",
+        assigned_from: new Date().toISOString().slice(0, 10),
+        assigned_to: "",
         purchase_date: asset.purchase_date ?? "",
         warranty_expiry: asset.warranty_expiry ?? "",
         notes: asset.notes ?? "",
       });
       setSpecs(
+        asset.specs && typeof asset.specs === "object"
+          ? asset.specs
+          : {},
+      );
+      setOriginalSpecs(
         asset.specs && typeof asset.specs === "object"
           ? asset.specs
           : {},
@@ -112,26 +124,52 @@ export function AddAssetModal({ open, onClose, asset = null }) {
   }, [open, asset]);
 
   useEffect(() => {
-    if (assignmentQuery.data?.employee_id) {
+    if (!asset || !assignmentQuery.isSuccess) return;
+
+    const employee_id = assignmentQuery.data?.employee_id ?? "";
+    const assigned_from =
+      assignmentQuery.data?.assigned_from ??
+      new Date().toISOString().slice(0, 10);
+    const assigned_to = assignmentQuery.data?.assigned_to ?? "";
+    if (employee_id) {
       setForm((current) => ({
         ...current,
-        employee_id: assignmentQuery.data.employee_id,
+        employee_id,
+        assigned_from,
+        assigned_to,
       }));
     }
-  }, [assignmentQuery.data]);
+    setOriginalForm({
+      asset_no: asset.asset_no,
+      asset_class: asset.asset_class,
+      category: asset.category,
+      brand: asset.brand ?? "",
+      model: asset.model ?? "",
+      serial_number: asset.serial_number ?? "",
+      mac_id: asset.mac_id ?? "",
+      location_floor: asset.location_floor ?? "",
+      status: asset.status,
+      employee_id,
+      assigned_from,
+      assigned_to,
+      purchase_date: asset.purchase_date ?? "",
+      warranty_expiry: asset.warranty_expiry ?? "",
+      notes: asset.notes ?? "",
+    });
+  }, [asset, assignmentQuery.data, assignmentQuery.isSuccess]);
 
   useEffect(() => {
     if (!open) return undefined;
 
     function handleEscape(event) {
       if (event.key === "Escape" && !mutation.isPending) {
-        onClose();
+        requestClose();
       }
     }
 
     window.addEventListener("keydown", handleEscape);
     return () => window.removeEventListener("keydown", handleEscape);
-  }, [open, onClose, mutation.isPending]);
+  }, [open, onClose, mutation.isPending, form, specs, originalForm, originalSpecs]);
 
   function updateField(field, value) {
     setForm((current) => ({
@@ -172,9 +210,21 @@ export function AddAssetModal({ open, onClose, asset = null }) {
     }));
   }
 
-  async function handleSubmit(event) {
-    event.preventDefault();
+  const isDirty =
+    isEditing &&
+    originalForm !== null &&
+    (JSON.stringify(form) !== JSON.stringify(originalForm) ||
+      JSON.stringify(specs) !== JSON.stringify(originalSpecs));
 
+  function requestClose() {
+    if (isEditing && isDirty) {
+      setConfirmClose(true);
+      return;
+    }
+    onClose();
+  }
+
+  async function saveChanges() {
     const input = {
       asset_no: form.asset_no.trim(),
       asset_class: form.asset_class,
@@ -199,15 +249,26 @@ export function AddAssetModal({ open, onClose, asset = null }) {
         form.status === "assigned" && form.employee_id
           ? form.employee_id
           : null;
+      const assigned_from =
+        form.status === "assigned" ? form.assigned_from || null : null;
+      const assigned_to =
+        form.status === "assigned" ? form.assigned_to || null : null;
 
       if (isEditing) {
         await updateAsset.mutateAsync({
           assetId: asset.id,
           asset: input,
           employee_id,
+          assigned_from,
+          assigned_to,
         });
       } else {
-        await createAsset.mutateAsync({ asset: input, employee_id });
+        await createAsset.mutateAsync({
+          asset: input,
+          employee_id,
+          assigned_from,
+          assigned_to,
+        });
       }
 
       toast.success(
@@ -218,6 +279,7 @@ export function AddAssetModal({ open, onClose, asset = null }) {
       setForm(initialForm);
       setSpecs({});
       onClose();
+      return true;
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -226,7 +288,13 @@ export function AddAssetModal({ open, onClose, asset = null }) {
             ? "Unable to update asset"
             : "Unable to add asset",
       );
+      return false;
     }
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    await saveChanges();
   }
 
   if (!open) return null;
@@ -277,7 +345,7 @@ export function AddAssetModal({ open, onClose, asset = null }) {
           <Button
             variant="ghost"
             size="icon"
-            onClick={onClose}
+            onClick={requestClose}
             disabled={mutation.isPending}
             aria-label="Close add asset dialog"
           >
@@ -347,39 +415,61 @@ export function AddAssetModal({ open, onClose, asset = null }) {
             </Field>
             {form.asset_class === "employee_asset" &&
               form.status === "assigned" && (
-                <Field label="Assigned employee (optional)">
-                  <select
-                    value={form.employee_id}
-                    onChange={(event) =>
-                      updateField("employee_id", event.target.value)
-                    }
-                    className="form-input"
-                    disabled={employeesQuery.isLoading}
-                  >
-                    <option value="">
-                      {employeesQuery.isLoading
-                        ? "Loading employees..."
-                        : "No employee selected"}
-                    </option>
-                    {activeEmployees.map((employee) => (
-                      <option key={employee.id} value={employee.id}>
-                        {employee.full_name} ({employee.emp_code})
+                <>
+                  <Field label="Assigned employee (optional)">
+                    <select
+                      value={form.employee_id}
+                      onChange={(event) =>
+                        updateField("employee_id", event.target.value)
+                      }
+                      className="form-input"
+                      disabled={employeesQuery.isLoading}
+                    >
+                      <option value="">
+                        {employeesQuery.isLoading
+                          ? "Loading employees..."
+                          : "No employee selected"}
                       </option>
-                    ))}
-                  </select>
-                  {employeesQuery.error && (
-                    <p className="mt-1 text-xs text-red-600">
-                      {employeesQuery.error.message}
-                    </p>
-                  )}
-                  {!employeesQuery.isLoading &&
-                    !employeesQuery.error &&
-                    activeEmployees.length === 0 && (
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        No active employees available.
+                      {activeEmployees.map((employee) => (
+                        <option key={employee.id} value={employee.id}>
+                          {employee.full_name} ({employee.emp_code})
+                        </option>
+                      ))}
+                    </select>
+                    {employeesQuery.error && (
+                      <p className="mt-1 text-xs text-red-600">
+                        {employeesQuery.error.message}
                       </p>
                     )}
-                </Field>
+                    {!employeesQuery.isLoading &&
+                      !employeesQuery.error &&
+                      activeEmployees.length === 0 && (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          No active employees available.
+                        </p>
+                      )}
+                  </Field>
+                  <Field label="Assigned from">
+                    <input
+                      type="date"
+                      value={form.assigned_from}
+                      onChange={(event) =>
+                        updateField("assigned_from", event.target.value)
+                      }
+                      className="form-input"
+                    />
+                  </Field>
+                  <Field label="Assigned to (optional)">
+                    <input
+                      type="date"
+                      value={form.assigned_to}
+                      onChange={(event) =>
+                        updateField("assigned_to", event.target.value)
+                      }
+                      className="form-input"
+                    />
+                  </Field>
+                </>
               )}
             <Field label="Brand">
               <input
@@ -499,7 +589,7 @@ export function AddAssetModal({ open, onClose, asset = null }) {
             <Button
               type="button"
               variant="secondary"
-              onClick={onClose}
+              onClick={requestClose}
               disabled={mutation.isPending}
             >
               Cancel
@@ -516,6 +606,49 @@ export function AddAssetModal({ open, onClose, asset = null }) {
             </Button>
           </div>
         </form>
+        {confirmClose && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/45 p-4">
+            <div
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="asset-unsaved-title"
+              className="w-full max-w-sm rounded-xl border border-border bg-card p-5 shadow-xl"
+            >
+              <h3 id="asset-unsaved-title" className="text-base font-semibold text-foreground">
+                Unsaved asset changes
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                You changed this asset. Save the changes, discard them, or keep editing.
+              </p>
+              <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
+                <Button
+                  variant="secondary"
+                  onClick={() => setConfirmClose(false)}
+                >
+                  Keep editing
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    setConfirmClose(false);
+                    onClose();
+                  }}
+                >
+                  Discard
+                </Button>
+                <Button
+                  onClick={async () => {
+                    const saved = await saveChanges();
+                    if (!saved) setConfirmClose(false);
+                  }}
+                  disabled={mutation.isPending}
+                >
+                  Save changes
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

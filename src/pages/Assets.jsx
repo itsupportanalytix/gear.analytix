@@ -1,18 +1,24 @@
-import { AlertTriangle, Package, Pencil, Plus, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { AlertTriangle, Eye, Package, Pencil, Plus, Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 
 import { AddAssetModal } from "../components/assets/AddAssetModal";
+import { AssetDetailDrawer } from "../components/details/AssetDetailDrawer";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
 import { Skeleton } from "../components/ui/skeleton";
 import { useAssets } from "../hooks/useAssets";
 
-export function AssetsPage({ canEdit }) {
+export function AssetsPage({ canEdit, initialViewAsset = null }) {
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedAsset, setSelectedAsset] = useState(null);
+  const [viewAsset, setViewAsset] = useState(null);
   const query = useAssets();
+
+  useEffect(() => {
+    if (initialViewAsset) setViewAsset(initialViewAsset);
+  }, [initialViewAsset]);
 
   const filteredAssets = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -68,7 +74,7 @@ export function AssetsPage({ canEdit }) {
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search asset number, category, brand, model..."
+              placeholder="Search"
               className="ml-3 h-8 w-full bg-transparent text-sm outline-none"
             />
           </div>
@@ -104,11 +110,9 @@ export function AssetsPage({ canEdit }) {
                     <th className="px-5 py-3 font-medium">Brand / model</th>
                     <th className="px-5 py-3 font-medium">Location</th>
                     <th className="px-5 py-3 font-medium">Status</th>
-                    {canEdit && (
-                      <th className="px-5 py-3 font-medium text-right">
-                        Actions
-                      </th>
-                    )}
+                    <th className="px-5 py-3 font-medium text-right">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -132,21 +136,31 @@ export function AssetsPage({ canEdit }) {
                       <td className="px-5 py-3">
                         <StatusBadge status={asset.status} />
                       </td>
-                      {canEdit && (
-                        <td className="px-5 py-3 text-right">
+                      <td className="px-5 py-3 text-right">
+                        <div className="flex justify-end gap-1">
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => {
-                              setSelectedAsset(asset);
-                              setModalOpen(true);
-                            }}
+                            onClick={() => setViewAsset(asset)}
                           >
-                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                            Edit
+                            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                            View
                           </Button>
-                        </td>
-                      )}
+                          {canEdit && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                setSelectedAsset(asset);
+                                setModalOpen(true);
+                              }}
+                            >
+                              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                              Edit
+                            </Button>
+                          )}
+                        </div>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -162,6 +176,16 @@ export function AssetsPage({ canEdit }) {
         onClose={() => {
           setModalOpen(false);
           setSelectedAsset(null);
+        }}
+      />
+      <AssetDetailDrawer
+        asset={viewAsset}
+        onClose={() => setViewAsset(null)}
+        canEdit={canEdit}
+        onEdit={() => {
+          setSelectedAsset(viewAsset);
+          setViewAsset(null);
+          setModalOpen(true);
         }}
       />
     </div>

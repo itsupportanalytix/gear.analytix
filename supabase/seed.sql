@@ -8,22 +8,26 @@ INSERT INTO public.employees (
   email,
   department,
   floor,
+  designation,
+  reports_to_employee_id,
   status
 ) VALUES
-  ('10000000-0000-4000-8000-000000000001', 'EMP-104', 'Aisha Rahman', 'aisha.rahman@example.com', 'Engineering', 'Floor 2', 'active'),
-  ('10000000-0000-4000-8000-000000000002', 'EMP-118', 'Daniel Kim', 'daniel.kim@example.com', 'Finance', 'Floor 1', 'active'),
-  ('10000000-0000-4000-8000-000000000003', 'EMP-121', 'Maria Santos', 'maria.santos@example.com', 'Operations', 'Ground Floor', 'active'),
-  ('10000000-0000-4000-8000-000000000004', 'EMP-137', 'Noah Williams', 'noah.williams@example.com', 'Sales', 'Floor 2', 'active'),
-  ('10000000-0000-4000-8000-000000000005', 'EMP-142', 'Priya Nair', 'priya.nair@example.com', 'Human Resources', 'Floor 1', 'active'),
-  ('10000000-0000-4000-8000-000000000006', 'EMP-156', 'Omar Haddad', 'omar.haddad@example.com', 'Support', 'Ground Floor', 'active'),
-  ('10000000-0000-4000-8000-000000000007', 'EMP-163', 'Sofia Martinez', 'sofia.martinez@example.com', 'Marketing', 'Floor 2', 'active'),
-  ('10000000-0000-4000-8000-000000000008', 'EMP-171', 'Ethan Brown', 'ethan.brown@example.com', 'Engineering', 'Floor 2', 'offboarded')
+  ('10000000-0000-4000-8000-000000000001', 'EMP-104', 'Aisha Rahman', 'aisha.rahman@example.com', 'Engineering', 'Floor 2', 'Senior Software Engineer', NULL, 'active'),
+  ('10000000-0000-4000-8000-000000000002', 'EMP-118', 'Daniel Kim', 'daniel.kim@example.com', 'Finance', 'Floor 1', 'Financial Analyst', NULL, 'active'),
+  ('10000000-0000-4000-8000-000000000003', 'EMP-121', 'Maria Santos', 'maria.santos@example.com', 'Operations', 'Ground Floor', 'Operations Manager', NULL, 'active'),
+  ('10000000-0000-4000-8000-000000000004', 'EMP-137', 'Noah Williams', 'noah.williams@example.com', 'Sales', 'Floor 2', 'Account Executive', '10000000-0000-4000-8000-000000000003', 'active'),
+  ('10000000-0000-4000-8000-000000000005', 'EMP-142', 'Priya Nair', 'priya.nair@example.com', 'Human Resources', 'Floor 1', 'HR Business Partner', NULL, 'active'),
+  ('10000000-0000-4000-8000-000000000006', 'EMP-156', 'Omar Haddad', 'omar.haddad@example.com', 'Support', 'Ground Floor', 'Support Specialist', '10000000-0000-4000-8000-000000000003', 'active'),
+  ('10000000-0000-4000-8000-000000000007', 'EMP-163', 'Sofia Martinez', 'sofia.martinez@example.com', 'Marketing', 'Floor 2', 'Marketing Specialist', NULL, 'active'),
+  ('10000000-0000-4000-8000-000000000008', 'EMP-171', 'Ethan Brown', 'ethan.brown@example.com', 'Engineering', 'Floor 2', 'Software Engineer', '10000000-0000-4000-8000-000000000001', 'offboarded')
 ON CONFLICT (id) DO UPDATE SET
   emp_code = EXCLUDED.emp_code,
   full_name = EXCLUDED.full_name,
   email = EXCLUDED.email,
   department = EXCLUDED.department,
   floor = EXCLUDED.floor,
+  designation = EXCLUDED.designation,
+  reports_to_employee_id = EXCLUDED.reports_to_employee_id,
   status = EXCLUDED.status;
 
 INSERT INTO public.assets (
@@ -108,21 +112,25 @@ INSERT INTO public.assignments (
   asset_id,
   employee_id,
   assigned_at,
+  assigned_from,
+  assigned_to,
   returned_at,
   condition_on_return,
   notes
 ) VALUES
-  ('30000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '2025-02-12 09:15:00+00', NULL, NULL, 'Current primary workstation'),
-  ('30000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', '2025-03-18 10:30:00+00', NULL, NULL, 'Current company mobile'),
-  ('30000000-0000-4000-8000-000000000003', '20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', '2025-03-18 10:35:00+00', NULL, NULL, 'Current corporate SIM'),
-  ('30000000-0000-4000-8000-000000000004', '20000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000002', '2025-02-20 13:00:00+00', NULL, NULL, 'Current external monitor'),
-  ('30000000-0000-4000-8000-000000000005', '20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000008', '2024-01-08 09:00:00+00', '2025-02-11 17:30:00+00', 'Good', 'Returned during offboarding'),
-  ('30000000-0000-4000-8000-000000000006', '20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000003', '2024-05-07 11:20:00+00', '2025-03-17 16:45:00+00', 'Good', 'Reissued after device refresh'),
-  ('30000000-0000-4000-8000-000000000007', '20000000-0000-4000-8000-000000000012', '10000000-0000-4000-8000-000000000006', '2024-09-02 08:40:00+00', '2025-07-14 15:10:00+00', 'Damaged', 'Keyboard and battery issue reported')
+  ('30000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '2025-02-12 09:15:00+00', '2025-02-12', NULL, NULL, NULL, 'Current primary workstation'),
+  ('30000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', '2025-03-18 10:30:00+00', '2025-03-18', NULL, NULL, NULL, 'Current company mobile'),
+  ('30000000-0000-4000-8000-000000000003', '20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', '2025-03-18 10:35:00+00', '2025-03-18', NULL, NULL, NULL, 'Current corporate SIM'),
+  ('30000000-0000-4000-8000-000000000004', '20000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000002', '2025-02-20 13:00:00+00', '2025-02-20', NULL, NULL, NULL, 'Current external monitor'),
+  ('30000000-0000-4000-8000-000000000005', '20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000008', '2024-01-08 09:00:00+00', '2024-01-08', '2025-02-11', '2025-02-11 17:30:00+00', 'Good', 'Returned during offboarding'),
+  ('30000000-0000-4000-8000-000000000006', '20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000003', '2024-05-07 11:20:00+00', '2024-05-07', '2025-03-17', '2025-03-17 16:45:00+00', 'Good', 'Reissued after device refresh'),
+  ('30000000-0000-4000-8000-000000000007', '20000000-0000-4000-8000-000000000012', '10000000-0000-4000-8000-000000000006', '2024-09-02 08:40:00+00', '2024-09-02', '2025-07-14', '2025-07-14 15:10:00+00', 'Damaged', 'Keyboard and battery issue reported')
 ON CONFLICT (id) DO UPDATE SET
   asset_id = EXCLUDED.asset_id,
   employee_id = EXCLUDED.employee_id,
   assigned_at = EXCLUDED.assigned_at,
+  assigned_from = EXCLUDED.assigned_from,
+  assigned_to = EXCLUDED.assigned_to,
   returned_at = EXCLUDED.returned_at,
   condition_on_return = EXCLUDED.condition_on_return,
   notes = EXCLUDED.notes;

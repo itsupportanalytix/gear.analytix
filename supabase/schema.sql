@@ -20,8 +20,13 @@ CREATE TABLE public.employees (
   email TEXT UNIQUE,
   department TEXT,
   floor TEXT,
+  designation TEXT,
+  reports_to_employee_id UUID REFERENCES public.employees(id) ON DELETE SET NULL,
   status public.employee_status NOT NULL DEFAULT 'active',
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT employees_reports_to_self_check CHECK (
+    reports_to_employee_id IS NULL OR reports_to_employee_id <> id
+  )
 );
 
 CREATE TABLE public.assets (
@@ -88,17 +93,26 @@ CREATE TABLE public.assignments (
   asset_id UUID NOT NULL REFERENCES public.assets(id) ON DELETE CASCADE,
   employee_id UUID REFERENCES public.employees(id) ON DELETE SET NULL,
   assigned_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  assigned_from DATE,
+  assigned_to DATE,
   returned_at TIMESTAMPTZ,
   condition_on_return TEXT,
   notes TEXT,
   CONSTRAINT assignments_return_timing_check CHECK (
     returned_at IS NULL OR returned_at >= assigned_at
+  ),
+  CONSTRAINT assignments_date_timing_check CHECK (
+    assigned_to IS NULL
+    OR assigned_from IS NULL
+    OR assigned_to >= assigned_from
   )
 );
 
 CREATE INDEX employees_department_idx ON public.employees(department);
 CREATE INDEX employees_floor_idx ON public.employees(floor);
 CREATE INDEX employees_status_idx ON public.employees(status);
+CREATE INDEX employees_reports_to_employee_id_idx
+  ON public.employees(reports_to_employee_id);
 
 CREATE INDEX assets_asset_class_idx ON public.assets(asset_class);
 CREATE INDEX assets_category_idx ON public.assets(category);

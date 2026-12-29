@@ -6,7 +6,7 @@ const navItems = [
     { label: "Employee Assets", icon: Boxes, page: "assets" },
     { label: "Infrastructure", icon: Network, disabled: true },
     { label: "Employees", icon: Users, page: "employees" },
-    { label: "Bulk Import", icon: ClipboardList, disabled: true },
+    { label: "Bulk Import", icon: ClipboardList, page: "import" },
 ];
 export function Sidebar({ collapsed, mobileOpen, activePage, onNavigate, onCollapse, onClose, }) {
     return (<aside className={cn("fixed inset-y-0 left-0 z-50 hidden w-64 flex-col border-r border-border bg-card shadow-sm transition-all duration-200 lg:flex", collapsed && "lg:w-20")}>

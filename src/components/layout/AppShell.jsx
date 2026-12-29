@@ -4,12 +4,14 @@ import { cn } from "../../lib/utils";
 import { DashboardPage } from "../../pages/Dashboard";
 import { AssetsPage } from "../../pages/Assets";
 import { EmployeesPage } from "../../pages/Employees";
+import { BulkImportPage } from "../../pages/BulkImport";
 import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
 const pageTitles = {
     overview: "Overview",
     assets: "Employee Assets",
     employees: "Employees",
+    import: "Bulk Import",
 };
 
 export function AppShell({ role }) {
@@ -33,6 +35,7 @@ export function AppShell({ role }) {
           {activePage === "overview" && <DashboardPage />}
           {activePage === "assets" && <AssetsPage canEdit={canEdit} initialViewAsset={globalAsset} />}
           {activePage === "employees" && <EmployeesPage canEdit={canEdit} initialViewEmployee={globalEmployee} />}
+          {activePage === "import" && <BulkImportPage canEdit={canEdit} />}
         </main>
       </div>
       <nav className="fixed inset-x-0 bottom-0 z-50 grid h-16 grid-cols-5 border-t border-border bg-card/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Mobile navigation">
@@ -41,7 +44,7 @@ export function AppShell({ role }) {
           { label: "Assets", icon: Boxes, page: "assets" },
           { label: "Infra", icon: Network, disabled: true },
           { label: "Employees", icon: Users, page: "employees" },
-          { label: "Import", icon: ClipboardList, disabled: true },
+          { label: "Import", icon: ClipboardList, page: "import" },
         ].map((item) => {
           const Icon = item.icon;
           const active = item.page === activePage;

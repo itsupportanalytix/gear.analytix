@@ -40,7 +40,9 @@ export default function App() {
     }
     return (
         <AuthGate>
-          {(role) => <AppShell role={role} />}
+          {({ role, roles }) => (
+            <AppShell role={role} roles={roles} />
+          )}
         </AuthGate>
     );
 }

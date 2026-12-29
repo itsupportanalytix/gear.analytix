@@ -1,6 +1,97 @@
 -- Deterministic sample data for local development and demos.
 -- Safe to rerun: rows use fixed UUIDs and conflict handling.
 
+INSERT INTO public.roles (code, name, description) VALUES
+  ('super_admin', 'Super Admin', 'Full system administration'),
+  ('it_asset_admin', 'IT Asset Admin', 'Full asset and assignment administration'),
+  ('it_support', 'IT Support', 'Asset fulfillment and support operations'),
+  ('hr_onboarding', 'HR Onboarding', 'New joiner onboarding requests'),
+  ('department_manager', 'Department Manager', 'Approves requests for department employees'),
+  ('employee', 'Employee', 'Self-service employee portal'),
+  ('viewer', 'Viewer', 'Read-only reporting access')
+ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description;
+
+INSERT INTO public.permissions (code, description) VALUES
+  ('assets.read', 'Read assets'),
+  ('assets.manage', 'Create, update, and delete assets'),
+  ('employees.read', 'Read employees'),
+  ('employees.manage', 'Create and update employees'),
+  ('assignments.read', 'Read assignments'),
+  ('assignments.manage', 'Create and update assignments'),
+  ('requests.read', 'Read lifecycle requests'),
+  ('requests.manage', 'Manage lifecycle requests'),
+  ('requests.submit', 'Submit lifecycle requests'),
+  ('requests.approve_manager', 'Approve requests as department manager'),
+  ('requests.approve_hr', 'Approve or initiate HR onboarding requests'),
+  ('requests.approve_it', 'Approve IT-stage requests'),
+  ('requests.fulfill', 'Allocate and fulfill requests'),
+  ('categories.manage', 'Manage dynamic asset categories'),
+  ('roles.manage', 'Manage roles and role assignments'),
+  ('audit.read', 'Read audit events'),
+  ('bulk_import.run', 'Run bulk import')
+ON CONFLICT (code) DO UPDATE SET description = EXCLUDED.description;
+
+INSERT INTO public.asset_categories (name, prefix, asset_class, description) VALUES
+  ('Laptop', 'LAP', 'employee_asset', 'Portable workstation'),
+  ('Desktop', 'DES', 'employee_asset', 'Desktop workstation'),
+  ('Smartphone', 'PHN', 'employee_asset', 'Mobile smartphone'),
+  ('SIM', 'SIM', 'employee_asset', 'Mobile SIM card'),
+  ('Monitor', 'MON', 'employee_asset', 'External display'),
+  ('Keyboard', 'KEY', 'employee_asset', 'Keyboard'),
+  ('Mouse', 'MSE', 'employee_asset', 'Mouse'),
+  ('Headphone', 'HDP', 'employee_asset', 'Headphone or headset'),
+  ('Webcam', 'CAM', 'employee_asset', 'Web camera'),
+  ('USB Hub', 'HUB', 'employee_asset', 'USB hub'),
+  ('Feature Phone', 'FPH', 'employee_asset', 'Feature phone'),
+  ('VoIP Phone', 'VOI', 'employee_asset', 'VoIP desk phone'),
+  ('Router', 'RTR', 'infrastructure', 'Network router'),
+  ('Network Switch', 'SWI', 'infrastructure', 'Network switch'),
+  ('Printer', 'PRN', 'infrastructure', 'Network printer'),
+  ('CCTV', 'CTV', 'infrastructure', 'Security camera'),
+  ('NAS', 'NAS', 'infrastructure', 'Network attached storage'),
+  ('NVR/DVR', 'NVR', 'infrastructure', 'Video recorder'),
+  ('IPBX', 'IPX', 'infrastructure', 'IP telephone exchange'),
+  ('GSM Device', 'GSM', 'infrastructure', 'GSM gateway'),
+  ('Server', 'SRV', 'infrastructure', 'Server'),
+  ('Firewall', 'FWL', 'infrastructure', 'Network firewall')
+ON CONFLICT (name) DO UPDATE SET
+  prefix = EXCLUDED.prefix,
+  asset_class = EXCLUDED.asset_class,
+  description = EXCLUDED.description;
+
+INSERT INTO public.role_permissions (role_id, permission_code)
+SELECT r.id, p.code
+FROM public.roles r
+CROSS JOIN public.permissions p
+WHERE
+  r.code = 'super_admin'
+  OR (r.code = 'it_asset_admin' AND p.code IN (
+    'assets.read','assets.manage','employees.read','employees.manage',
+    'assignments.read','assignments.manage','requests.read','requests.manage',
+    'requests.approve_it','requests.fulfill','categories.manage',
+    'audit.read','bulk_import.run'
+  ))
+  OR (r.code = 'it_support' AND p.code IN (
+    'assets.read','assets.manage','employees.read','assignments.read',
+    'assignments.manage','requests.read','requests.approve_it',
+    'requests.fulfill','audit.read'
+  ))
+  OR (r.code = 'hr_onboarding' AND p.code IN (
+    'assets.read','employees.read','employees.manage','requests.read',
+    'requests.submit','requests.approve_hr','bulk_import.run'
+  ))
+  OR (r.code = 'department_manager' AND p.code IN (
+    'assets.read','employees.read','requests.read','requests.submit',
+    'requests.approve_manager'
+  ))
+  OR (r.code = 'employee' AND p.code IN (
+    'assets.read','requests.read','requests.submit'
+  ))
+  OR (r.code = 'viewer' AND p.code IN (
+    'assets.read','employees.read','assignments.read','requests.read','audit.read'
+  ))
+ON CONFLICT DO NOTHING;
+
 INSERT INTO public.employees (
   id,
   emp_code,

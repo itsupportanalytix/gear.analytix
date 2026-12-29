@@ -6,7 +6,16 @@ import { Button } from "../ui/button";
 import { Card, CardContent } from "../ui/card";
 import { Skeleton } from "../ui/skeleton";
 
-const allowedRoles = new Set(["it_admin", "viewer"]);
+const allowedRoles = new Set([
+  "super_admin",
+  "it_asset_admin",
+  "it_support",
+  "hr_onboarding",
+  "department_manager",
+  "employee",
+  "viewer",
+  "it_admin",
+]);
 
 function LoadingScreen() {
   return (
@@ -24,11 +33,13 @@ function LoadingScreen() {
   );
 }
 
-function SignInScreen({ signIn }) {
+function SignInScreen({ signIn, signUp }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [mode, setMode] = useState("signin");
+  const [message, setMessage] = useState("");
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -36,7 +47,14 @@ function SignInScreen({ signIn }) {
     setSubmitting(true);
 
     try {
-      await signIn(email.trim(), password);
+      if (mode === "signin") {
+        await signIn(email.trim(), password);
+      } else {
+        await signUp(email.trim(), password);
+        setMessage(
+          "Signup received. Check your email if confirmation is required. An administrator will approve your employee link.",
+        );
+      }
     } catch (signInError) {
       setError(
         signInError instanceof Error
@@ -56,11 +74,14 @@ function SignInScreen({ signIn }) {
             <ShieldCheck className="h-6 w-6" aria-hidden="true" />
           </div>
           <h1 className="mt-5 text-center text-xl font-semibold tracking-tight text-foreground">
-            Sign in to Gear Analytix
+            {mode === "signin"
+              ? "Sign in to Gear Analytix"
+              : "Create employee account"}
           </h1>
           <p className="mt-2 text-center text-sm leading-6 text-muted-foreground">
-            Use an approved Supabase account with an{" "}
-            <code>it_admin</code> or <code>viewer</code> role.
+            {mode === "signin"
+              ? "Use an approved Supabase account."
+              : "Create a login. An administrator will link it to your employee record."}
           </p>
 
           <form className="mt-7 space-y-4" onSubmit={handleSubmit}>
@@ -100,15 +121,73 @@ function SignInScreen({ signIn }) {
               </div>
             )}
 
+            {message && (
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+                {message}
+              </div>
+            )}
+
             <Button
               type="submit"
               className="w-full"
               disabled={submitting}
             >
               <LockKeyhole className="h-4 w-4" aria-hidden="true" />
-              {submitting ? "Signing in…" : "Sign in"}
+              {submitting
+                ? mode === "signin"
+                  ? "Signing in…"
+                  : "Creating account…"
+                : mode === "signin"
+                  ? "Sign in"
+                  : "Create account"}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              className="w-full"
+              onClick={() =>
+                setMode((current) =>
+                  current === "signin" ? "signup" : "signin",
+                )
+              }
+            >
+              {mode === "signin"
+                ? "New employee? Create account"
+                : "Already have an account? Sign in"}
             </Button>
           </form>
+        </CardContent>
+      </Card>
+    </main>
+  );
+}
+
+function PendingApproval({ email, pendingLink, signOut }) {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-background px-4">
+      <Card className="w-full max-w-lg">
+        <CardContent className="p-5 text-center sm:p-8">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+            <AlertTriangle className="h-6 w-6" />
+          </div>
+          <h1 className="mt-5 text-xl font-semibold text-foreground">
+            Account awaiting approval
+          </h1>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            Signed in as <strong>{email}</strong>. Your account is inactive
+            until an administrator links it to your employee record and assigns roles.
+          </p>
+          <div className="mt-5 rounded-lg border border-border bg-muted/50 px-4 py-3 text-left text-xs text-muted-foreground">
+            Pending status: <code>{pendingLink?.status ?? "pending"}</code>
+          </div>
+          <Button
+            variant="secondary"
+            className="mt-5"
+            onClick={() => void signOut()}
+          >
+            <LogOut className="h-4 w-4" />
+            Sign out
+          </Button>
         </CardContent>
       </Card>
     </main>
@@ -177,14 +256,34 @@ function AccessDenied({ role, email, signOut }) {
 }
 
 export function AuthGate({ children }) {
-  const { session, loading, role, signIn, signOut } = useAuth();
+  const {
+    session,
+    loading,
+    role,
+    roles,
+    accountStatus,
+    pendingLink,
+    signIn,
+    signUp,
+    signOut,
+  } = useAuth();
 
   if (loading) {
     return <LoadingScreen />;
   }
 
   if (!session) {
-    return <SignInScreen signIn={signIn} />;
+    return <SignInScreen signIn={signIn} signUp={signUp} />;
+  }
+
+  if (accountStatus === "inactive") {
+    return (
+      <PendingApproval
+        email={session.user.email ?? "unknown email"}
+        pendingLink={pendingLink}
+        signOut={signOut}
+      />
+    );
   }
 
   if (!allowedRoles.has(role)) {
@@ -197,5 +296,7 @@ export function AuthGate({ children }) {
     );
   }
 
-  return typeof children === "function" ? children(role) : children;
+  return typeof children === "function"
+    ? children({ role, roles })
+    : children;
 }

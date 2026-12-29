@@ -1,4 +1,4 @@
-import { Boxes, ChevronLeft, ChevronRight, ClipboardList, LayoutDashboard, Network, ShieldCheck, Users, X, } from "lucide-react";
+import { Boxes, ChevronLeft, ChevronRight, ClipboardList, LayoutDashboard, Network, ShieldCheck, UserCog, Users, X, } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 const navItems = [
@@ -8,7 +8,13 @@ const navItems = [
     { label: "Employees", icon: Users, page: "employees" },
     { label: "Bulk Import", icon: ClipboardList, page: "import" },
 ];
-export function Sidebar({ collapsed, mobileOpen, activePage, onNavigate, onCollapse, onClose, }) {
+export function Sidebar({ collapsed, mobileOpen, activePage, onNavigate, onCollapse, onClose, canManageAccounts = false, }) {
+    const visibleNavItems = [
+        ...navItems,
+        ...(canManageAccounts
+            ? [{ label: "Accounts & Roles", icon: UserCog, page: "accounts" }]
+            : []),
+    ];
     return (<aside className={cn("fixed inset-y-0 left-0 z-50 hidden w-64 flex-col border-r border-border bg-card shadow-sm transition-all duration-200 lg:flex", collapsed && "lg:w-20")}>
       <div className={cn("flex h-16 items-center border-b border-border px-5", collapsed && "lg:justify-center lg:px-0")}>
         <div className="flex min-w-0 items-center gap-3">
@@ -33,7 +39,7 @@ export function Sidebar({ collapsed, mobileOpen, activePage, onNavigate, onColla
         <p className={cn("px-3 pb-2 pt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground", collapsed && "lg:hidden")}>
           Workspace
         </p>
-        {navItems.map((item) => {
+        {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const active = item.page === activePage;
             return (<button key={item.label} type="button" disabled={item.disabled} aria-current={active ? "page" : undefined} title={collapsed ? item.label : undefined} onClick={() => {

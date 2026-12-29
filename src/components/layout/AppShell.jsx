@@ -31,7 +31,7 @@ export function AppShell({ role }) {
             setGlobalEmployee(employee);
             setActivePage("employees");
         }}/>
-        <main className="mx-auto w-full max-w-[1600px] px-4 py-6 lg:px-6 lg:py-8">
+        <main className="mx-auto w-full max-w-[1600px] px-3 py-4 sm:px-4 sm:py-6 lg:px-6 lg:py-8">
           {activePage === "overview" && <DashboardPage />}
           {activePage === "assets" && <AssetsPage canEdit={canEdit} initialViewAsset={globalAsset} />}
           {activePage === "employees" && <EmployeesPage canEdit={canEdit} initialViewEmployee={globalEmployee} />}

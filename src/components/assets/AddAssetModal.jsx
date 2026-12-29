@@ -326,14 +326,14 @@ export function AddAssetModal({ open, onClose, asset = null }) {
   );
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/45 p-4">
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/45 p-0 sm:items-center sm:p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-asset-title"
-        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-border bg-card shadow-xl"
+        className="max-h-[96vh] w-full max-w-2xl overflow-y-auto rounded-t-xl border border-border bg-card shadow-xl sm:max-h-[92vh] sm:rounded-xl"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-card px-6 py-4">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-card px-4 py-4 sm:px-6">
           <div>
             <h2 id="add-asset-title" className="text-lg font-semibold text-foreground">
               {isEditing ? "Edit asset" : "Add asset"}
@@ -353,7 +353,7 @@ export function AddAssetModal({ open, onClose, asset = null }) {
           </Button>
         </div>
 
-        <form className="space-y-5 p-6" onSubmit={handleSubmit}>
+        <form className="space-y-5 p-4 sm:p-6" onSubmit={handleSubmit}>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Asset number" required>
               <input
@@ -585,7 +585,7 @@ export function AddAssetModal({ open, onClose, asset = null }) {
             />
           </Field>
 
-          <div className="flex justify-end gap-3 border-t border-border pt-5">
+          <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end">
             <Button
               type="button"
               variant="secondary"

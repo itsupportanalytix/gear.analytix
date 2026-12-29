@@ -140,14 +140,14 @@ export function AddEmployeeModal({ open, onClose, employee = null }) {
   );
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/45 p-4">
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/45 p-0 sm:items-center sm:p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-employee-title"
-        className="w-full max-w-lg rounded-xl border border-border bg-card shadow-xl"
+        className="max-h-[96vh] w-full max-w-lg overflow-y-auto rounded-t-xl border border-border bg-card shadow-xl sm:max-h-[92vh] sm:rounded-xl"
       >
-        <div className="flex items-center justify-between border-b border-border px-6 py-4">
+        <div className="flex items-center justify-between border-b border-border px-4 py-4 sm:px-6">
           <div>
             <h2 id="add-employee-title" className="text-lg font-semibold text-foreground">
               {isEditing ? "Edit employee" : "Add employee"}
@@ -167,7 +167,7 @@ export function AddEmployeeModal({ open, onClose, employee = null }) {
           </Button>
         </div>
 
-        <form className="space-y-4 p-6" onSubmit={handleSubmit}>
+        <form className="space-y-4 p-4 sm:p-6" onSubmit={handleSubmit}>
           <Field label="Employee code" required>
             <input
               value={form.emp_code}
@@ -258,7 +258,7 @@ export function AddEmployeeModal({ open, onClose, employee = null }) {
             </select>
           </Field>
 
-          <div className="flex justify-end gap-3 border-t border-border pt-5">
+          <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end">
             <Button
               type="button"
               variant="secondary"

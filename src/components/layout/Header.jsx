@@ -21,7 +21,7 @@ export function Header({ title, onOpenMobile, onSelectAsset, onSelectEmployee })
           onSelectEmployee={onSelectEmployee}
         />
       </div>
-      <div className="ml-auto hidden sm:block">
+      <div className="ml-auto hidden xl:block">
         <Badge variant="outline" className="gap-1.5">
           <Radio className="h-3 w-3 text-emerald-600" aria-hidden="true"/>
           Live workspace

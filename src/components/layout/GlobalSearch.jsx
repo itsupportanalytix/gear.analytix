@@ -58,7 +58,7 @@ export function GlobalSearch({ onSelectAsset, onSelectEmployee }) {
       )}
 
       {open && term.trim().length >= 2 && (
-        <div className="absolute right-0 top-11 z-[80] w-full rounded-xl border border-border bg-card shadow-xl">
+        <div className="absolute right-0 top-11 z-[80] w-[calc(100vw-1.5rem)] max-w-md rounded-xl border border-border bg-card shadow-xl sm:w-full">
           {query.isLoading ? (
             <p className="px-4 py-5 text-sm text-muted-foreground">
               Searching…

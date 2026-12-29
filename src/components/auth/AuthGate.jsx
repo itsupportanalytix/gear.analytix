@@ -12,7 +12,7 @@ function LoadingScreen() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4">
       <Card className="w-full max-w-lg">
-        <CardContent className="p-8">
+        <CardContent className="p-5 sm:p-8">
           <Skeleton className="mx-auto h-12 w-12 rounded-xl" />
           <Skeleton className="mx-auto mt-5 h-6 w-56" />
           <Skeleton className="mx-auto mt-3 h-4 w-72" />
@@ -51,7 +51,7 @@ function SignInScreen({ signIn }) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4">
       <Card className="w-full max-w-md">
-        <CardContent className="p-8">
+        <CardContent className="p-5 sm:p-8">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <ShieldCheck className="h-6 w-6" aria-hidden="true" />
           </div>
@@ -134,7 +134,7 @@ function AccessDenied({ role, email, signOut }) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4">
       <Card className="w-full max-w-lg">
-        <CardContent className="p-8 text-center">
+        <CardContent className="p-5 text-center sm:p-8">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
             <AlertTriangle className="h-6 w-6" aria-hidden="true" />
           </div>

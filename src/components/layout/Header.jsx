@@ -1,12 +1,8 @@
-import { Menu, Radio } from "lucide-react";
+import { Radio } from "lucide-react";
 import { Badge } from "../ui/badge";
-import { Button } from "../ui/button";
 import { GlobalSearch } from "./GlobalSearch";
-export function Header({ title, onOpenMobile, onSelectAsset, onSelectEmployee }) {
+export function Header({ title, onSelectAsset, onSelectEmployee }) {
     return (<header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center border-b border-border bg-background/95 px-4 py-2 backdrop-blur lg:px-6">
-      <Button variant="ghost" size="icon" className="mr-3 lg:hidden" onClick={onOpenMobile} aria-label="Open navigation">
-        <Menu className="h-5 w-5"/>
-      </Button>
       <div className="min-w-0">
         <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
           IT Asset & Infrastructure

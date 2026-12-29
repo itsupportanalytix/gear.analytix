@@ -99,6 +99,7 @@ export function EmployeesPage({ canEdit, initialViewEmployee = null }) {
               </p>
             </div>
           ) : (
+            <>
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-border bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
@@ -162,72 +163,73 @@ export function EmployeesPage({ canEdit, initialViewEmployee = null }) {
                             </Button>
                           )}
                         </div>
-                        <div className="divide-y divide-border md:hidden">
-                          {filteredEmployees.map((employee) => (
-                            <div key={employee.id} className="p-4">
-                              <div className="flex items-start justify-between gap-3">
-                                <div className="min-w-0">
-                                  <p className="truncate font-medium text-foreground">
-                                    {employee.full_name}
-                                  </p>
-                                  <p className="mt-1 text-xs text-muted-foreground">
-                                    {employee.emp_code} · {employee.department || "No department"}
-                                  </p>
-                                </div>
-                                <Badge
-                                  variant={
-                                    employee.status === "active" ? "success" : "secondary"
-                                  }
-                                >
-                                  {employee.status}
-                                </Badge>
-                              </div>
-                              <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                                <div>
-                                  <p className="text-muted-foreground">Email</p>
-                                  <p className="mt-0.5 break-all text-foreground">
-                                    {employee.email || "—"}
-                                  </p>
-                                </div>
-                                <div>
-                                  <p className="text-muted-foreground">Floor</p>
-                                  <p className="mt-0.5 break-words text-foreground">
-                                    {employee.floor || "—"}
-                                  </p>
-                                </div>
-                              </div>
-                              <div className="mt-3 flex flex-wrap gap-1">
-                                <Button
-                                  variant="secondary"
-                                  size="sm"
-                                  onClick={() => setViewEmployee(employee)}
-                                >
-                                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                                  View
-                                </Button>
-                                {canEdit && (
-                                  <Button
-                                    variant="secondary"
-                                    size="sm"
-                                    onClick={() => {
-                                      setSelectedEmployee(employee);
-                                      setModalOpen(true);
-                                    }}
-                                  >
-                                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                                    Edit
-                                  </Button>
-                                )}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            <div className="divide-y divide-border md:hidden">
+              {filteredEmployees.map((employee) => (
+                <div key={employee.id} className="p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-foreground">
+                        {employee.full_name}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {employee.emp_code} · {employee.department || "No department"}
+                      </p>
+                    </div>
+                    <Badge
+                      variant={
+                        employee.status === "active" ? "success" : "secondary"
+                      }
+                    >
+                      {employee.status}
+                    </Badge>
+                  </div>
+                  <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <p className="text-muted-foreground">Email</p>
+                      <p className="mt-0.5 break-all text-foreground">
+                        {employee.email || "—"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">Floor</p>
+                      <p className="mt-0.5 break-words text-foreground">
+                        {employee.floor || "—"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-1">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setViewEmployee(employee)}
+                    >
+                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                      View
+                    </Button>
+                    {canEdit && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedEmployee(employee);
+                          setModalOpen(true);
+                        }}
+                      >
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                        Edit
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+            </>
           )}
         </CardContent>
       </Card>

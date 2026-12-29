@@ -9,7 +9,7 @@ const navItems = [
     { label: "Bulk Import", icon: ClipboardList, disabled: true },
 ];
 export function Sidebar({ collapsed, mobileOpen, activePage, onNavigate, onCollapse, onClose, }) {
-    return (<aside className={cn("fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-card shadow-sm transition-all duration-200", mobileOpen ? "translate-x-0" : "-translate-x-full", "lg:translate-x-0", collapsed && "lg:w-20")}>
+    return (<aside className={cn("fixed inset-y-0 left-0 z-50 hidden w-64 flex-col border-r border-border bg-card shadow-sm transition-all duration-200 lg:flex", collapsed && "lg:w-20")}>
       <div className={cn("flex h-16 items-center border-b border-border px-5", collapsed && "lg:justify-center lg:px-0")}>
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">

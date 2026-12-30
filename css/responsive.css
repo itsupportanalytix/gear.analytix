@@ -1,0 +1,20 @@
+﻿@media (max-width: 900px) {
+.navbar { flex-wrap: wrap; }
+.nav-user-meta { width: 100%; justify-content: space-between; }
+.main-content { padding: 1rem; }
+.kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.form-row { grid-template-columns: 1fr; }
+.panel-header { align-items: flex-start; flex-direction: column; }
+.table-responsive { overflow-x: auto; }
+.data-table { min-width: 760px; }
+}
+@media (max-width: 560px) {
+.kpi-grid { grid-template-columns: 1fr; }
+.view-tabs { overflow-x: auto; }
+.modal-dialog { width: calc(100% - 1rem); }
+.filter-bar { grid-template-columns: 1fr; }
+.auth-card { width: calc(100% - 1.5rem); }
+.auth-card { max-height: calc(100vh - 7rem); }
+.auth-wrapper { padding: 1rem 0 5rem; }
+.theme-toggle { bottom: 0.75rem; left: 0.75rem; }
+}

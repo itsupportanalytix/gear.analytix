@@ -17,7 +17,7 @@
   border: 1px solid var(--border-strong);
   color: var(--text-main);
   font-size: 0.85rem;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow-elevated);
 }
 
 .toast.success { border-left: 4px solid var(--success); }

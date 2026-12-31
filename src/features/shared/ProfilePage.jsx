@@ -9,8 +9,8 @@ export default function ProfilePage({notify}) {
   const saveName=e=>{e.preventDefault();const r=s.updateOwnProfile({name});if(!r.ok)notify(r.error,'error');else notify('Name updated.')};
   const savePassword=e=>{e.preventDefault();if(password.length<6)return notify('Password must be at least 6 characters.','error');if(password!==confirm)return notify('Passwords do not match.','error');s.updatePassword(password).then(r=>{if(!r.ok)notify(r.error,'error');else{notify('Password updated.');setPassword('');setConfirm('')}})};
   const submitChange=e=>{e.preventDefault();const r=s.submitProfileChange({role,department,note});if(!r.ok)notify(r.error,'error');else{notify('Role/department change request submitted.');setNote('')}};
-  return <div style={{maxWidth:820,margin:'0 auto'}}>
-    <div className="panel"><h3>My Profile</h3><div className="panel" style={{padding:'1rem'}}><strong>{actor.name}</strong><div className="form-help">{actor.username} · {actor.email}</div><div className="form-help">Role: {actor.role} · Department: {actor.department}</div></div>
+  return <div className="content-narrow">
+    <div className="panel"><h3>My Profile</h3><div className="panel profile-card"><strong>{actor.name}</strong><div className="form-help">{actor.username} · {actor.email}</div><div className="form-help">Role: {actor.role} · Department: {actor.department}</div></div>
       <form onSubmit={saveName}><Field label="Display Name" required><input className="form-control" value={name} onChange={e=>setName(e.target.value)} required/></Field><button className="btn btn-primary">Save Name</button></form>
     </div>
     <div className="panel"><h3>Change Password</h3><form onSubmit={savePassword}><div className="form-row"><Field label="New Password" required><input type="password" className="form-control" value={password} onChange={e=>setPassword(e.target.value)} required/></Field><Field label="Confirm Password" required><input type="password" className="form-control" value={confirm} onChange={e=>setConfirm(e.target.value)} required/></Field></div><button className="btn btn-primary">Update Password</button></form></div>

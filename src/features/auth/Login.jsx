@@ -15,10 +15,10 @@ export default function Login({notify}){
   };
   return <div className="auth-wrapper"><div className="auth-card"><div className="auth-header"><div className="logo-badge" aria-hidden="true">GA</div><h2>Gear.Analaytix IT CRM</h2><p>{mode==='signin'?'Sign in to hardware inventory and lifecycle services':'Request access to the application'}</p></div>
     {mode==='signin'?<>
-      <form onSubmit={submit}><Field label="Email" required><input name="email" type="email" autoComplete="email" className="form-control" value={email} onChange={e=>setEmail(e.target.value)} required/></Field><Field label="Password" required><input name="password" type="password" autoComplete="current-password" className="form-control" value={password} onChange={e=>setPassword(e.target.value)} required/></Field><button type="submit" className="btn btn-primary auth-submit">Sign In</button></form>
-      <button type="button" className="btn btn-secondary auth-submit" onClick={()=>setMode('signup')}>Request Account</button>
+      <div className="auth-actions"><form onSubmit={submit}><Field label="Email" required><input name="email" type="email" autoComplete="email" className="form-control" value={email} onChange={e=>setEmail(e.target.value)} required/></Field><Field label="Password" required><input name="password" type="password" autoComplete="current-password" className="form-control" value={password} onChange={e=>setPassword(e.target.value)} required/></Field><button type="submit" className="btn btn-primary auth-submit">Sign In</button></form>
+      <button type="button" className="btn btn-secondary auth-submit" onClick={()=>setMode('signup')}>Request Account</button></div>
     </>:<>
-      <form onSubmit={signup}>
+      <div className="auth-actions"><form onSubmit={signup}>
         <Field label="Full Name" required><input className="form-control" value={name} onChange={e=>setName(e.target.value)} required/></Field>
         <Field label="Username" required><input className="form-control" value={username} onChange={e=>setUsername(e.target.value)} required/></Field>
         <Field label="Email" required><input type="email" autoComplete="email" className="form-control" value={email} onChange={e=>setEmail(e.target.value)} required/></Field>
@@ -26,7 +26,7 @@ export default function Login({notify}){
         <Field label="Password" required><input type="password" autoComplete="new-password" className="form-control" value={password} onChange={e=>setPassword(e.target.value)} required/></Field>
         <button type="submit" className="btn btn-primary auth-submit">Submit Signup Request</button>
       </form>
-      <button type="button" className="btn btn-secondary auth-submit" onClick={()=>setMode('signin')}>Back to Sign In</button>
+      <button type="button" className="btn btn-secondary auth-submit" onClick={()=>setMode('signin')}>Back to Sign In</button></div>
     </>}
   </div></div>;
 }

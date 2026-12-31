@@ -30,19 +30,45 @@
 .select-filter {
   width: 100%;
   padding: 0.65rem 0.85rem;
+  min-height: 42px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
   background: var(--bg-input);
   color: var(--text-main);
   font-family: inherit;
   font-size: 0.9rem;
+  transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease, background var(--duration-fast) ease;
 }
 
 .form-control:focus,
 .select-filter:focus {
-  outline: none;
   border-color: var(--boston-blue);
-  box-shadow: 0 0 0 3px rgba(61, 152, 180, 0.2);
+  box-shadow: 0 0 0 3px rgba(61, 152, 180, 0.16);
+}
+
+.form-control:hover,
+.select-filter:hover {
+  border-color: var(--boston-blue);
+}
+
+.form-control:disabled,
+.select-filter:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.form-control[aria-invalid="true"],
+.select-filter[aria-invalid="true"] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+}
+
+input:-webkit-autofill,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--text-main);
+  box-shadow: 0 0 0 1000px var(--bg-input) inset;
+  caret-color: var(--text-main);
 }
 
 textarea.form-control {
@@ -74,12 +100,19 @@ textarea.form-control {
 
 .search-box input {
   width: 100%;
+  min-height: 42px;
   padding: 0.58rem 0.85rem 0.58rem 2.35rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-strong);
   background: var(--bg-input);
   color: var(--text-main);
   font-size: 0.88rem;
+  transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+}
+
+.search-box input:focus {
+  border-color: var(--boston-blue);
+  box-shadow: 0 0 0 3px rgba(61, 152, 180, 0.16);
 }
 
 .select-filter {
@@ -106,11 +139,17 @@ textarea.form-control {
   color: var(--text-dim);
   font-weight: 600;
   cursor: pointer;
+  transition: border-color var(--duration-fast) ease, background var(--duration-fast) ease, color var(--duration-fast) ease;
 }
 
 .toggle-segment-btn.active {
   color: var(--tab-active-text);
   background: rgba(61, 152, 180, 0.24);
   border-color: var(--boston-blue);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--boston-blue);
 }
 

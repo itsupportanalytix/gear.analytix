@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.85rem 1.5rem;
+  padding: 0.75rem 1.5rem;
   background: var(--nav-bg);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-subtle);
@@ -25,11 +25,11 @@
 .brand-icon {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--boston-blue), #226b84);
+  border-radius: var(--radius-md);
+  background: var(--boston-blue);
   display: grid;
   place-items: center;
-  box-shadow: 0 6px 18px rgba(61, 152, 180, 0.3);
+  box-shadow: var(--shadow-soft);
 }
 
 .brand-badge {
@@ -67,6 +67,10 @@
 
 .user-pill:hover {
   border-color: var(--boston-blue);
+  background: var(--bg-panel-elevated);
+}
+
+.user-pill:active {
   background: var(--bg-panel-elevated);
 }
 

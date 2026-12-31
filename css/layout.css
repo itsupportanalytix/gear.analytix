@@ -58,6 +58,16 @@
   border-radius: var(--radius-pill);
   background: var(--bg-panel);
   border: 1px solid var(--border-subtle);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.user-pill:hover {
+  border-color: var(--boston-blue);
+  background: var(--bg-panel-elevated);
 }
 
 .user-avatar {

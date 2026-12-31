@@ -68,6 +68,30 @@
   gap: 1rem;
 }
 
+.markdown-preview {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.markdown-preview h3,
+.markdown-preview h4,
+.markdown-preview h5 {
+  margin: 0.8rem 0 0.35rem;
+}
+
+.markdown-check,
+.markdown-bullet {
+  margin-left: 0.35rem;
+}
+
+.markdown-check input {
+  margin-right: 0.45rem;
+}
+
+.markdown-space {
+  height: 0.55rem;
+}
+
 .asset-card {
   background: var(--bg-panel-elevated);
   border: 1px solid var(--border-subtle);

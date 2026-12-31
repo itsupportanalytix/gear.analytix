@@ -106,6 +106,11 @@ export function GearAnalaytixProvider({children}) {
     return {ok:true};
   },[loadDb]);
 
-  const value=useMemo(()=>({db,actor,...actions,login,logout,createUser,publicSignUp}),[db,actor,actions,login,logout,createUser,publicSignUp]);
+  const updatePassword=useCallback(async(password)=>{
+    const {error}=await supabase.auth.updateUser({password});
+    return error?{ok:false,error:error.message}:{ok:true};
+  },[]);
+
+  const value=useMemo(()=>({db,actor,...actions,login,logout,createUser,publicSignUp,updatePassword}),[db,actor,actions,login,logout,createUser,publicSignUp,updatePassword]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

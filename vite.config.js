@@ -14,4 +14,14 @@ export default defineConfig({
     '@features':fileURLToPath(new URL('./src/features',import.meta.url))
   }},
   server: { port: 5173 },
+  build:{
+    rollupOptions:{
+      output:{
+        manualChunks(id){
+          if(id.includes('node_modules/@supabase'))return 'supabase-vendor';
+          if(id.includes('node_modules/react/')||id.includes('node_modules/react-dom/')||id.includes('node_modules/scheduler/'))return 'react-vendor';
+        }
+      }
+    }
+  }
 });
